@@ -1,0 +1,36 @@
+Baseline results (GroupKFold by app instance).
+
+=== task: binary | samples=406 | instances=214 | classes={np.str_('hungry'): np.int64(382), np.str_('tired'): np.int64(24)}
+majority (baseline)    balanced_acc=0.500  macro_f1=0.485
+logistic regression    balanced_acc=0.493  macro_f1=0.446
+random forest          balanced_acc=0.500  macro_f1=0.485
+
+Per-class report (random forest, out-of-fold):
+              precision    recall  f1-score   support
+
+      hungry       0.94      1.00      0.97       382
+       tired       0.00      0.00      0.00        24
+
+    accuracy                           0.94       406
+   macro avg       0.47      0.50      0.48       406
+weighted avg       0.89      0.94      0.91       406
+
+
+=== task: multiclass | samples=457 | instances=221 | classes={np.str_('belly_pain'): np.int64(16), np.str_('burping'): np.int64(8), np.str_('discomfort'): np.int64(27), np.str_('hungry'): np.int64(382), np.str_('tired'): np.int64(24)}
+majority (baseline)    balanced_acc=0.200  macro_f1=0.182
+logistic regression    balanced_acc=0.096  macro_f1=0.101
+random forest          balanced_acc=0.200  macro_f1=0.182
+
+Per-class report (random forest, out-of-fold):
+              precision    recall  f1-score   support
+
+  belly_pain       0.00      0.00      0.00        16
+     burping       0.00      0.00      0.00         8
+  discomfort       0.00      0.00      0.00        27
+      hungry       0.84      1.00      0.91       382
+       tired       0.00      0.00      0.00        24
+
+    accuracy                           0.84       457
+   macro avg       0.17      0.20      0.18       457
+weighted avg       0.70      0.84      0.76       457
+

@@ -5,65 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cry & Context Log</title>
 <style>
-  :root { color-scheme: light dark; --bg:#f6f5f2; --card:#fff; --ink:#1d1d1f; --muted:#6e6e73; --accent:#3a7d6b;
-    --accent-soft:#e3f0ec; --warn:#b6523a; --warn-soft:#fbece8; --line:#e4e2dd; --radius:18px; --rec:#c0392b; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#151516; --card:#1f1f21; --ink:#f2f2f4; --muted:#a1a1a6;
-    --accent:#6cc0a6; --accent-soft:#1d2f2a; --warn:#f08b72; --warn-soft:#34221e; --line:#2e2e31; --rec:#ff6b5b; } }
+  :root { color-scheme: light dark;
+    --bg:#fbf6ef; --card:#fffdf9; --ink:#3b2f2a; --muted:#8a7a70; --accent:#c9785a; --accent-ink:#fff;
+    --sage:#8fae9a; --sage-soft:#e6efe8; --sand:#f4e9dc; --warn:#a4482f; --warn-soft:#fbe7de; --line:#eadfd2;
+    --radius:22px; --rec:#c9785a; --shadow:0 8px 24px rgba(120,80,50,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1f1b19; --card:#2a2421; --ink:#f3ebe3; --muted:#b5a79c;
+    --accent:#e09a7e; --accent-ink:#1f1b19; --sage:#9dbfa9; --sage-soft:#243129; --sand:#33291f; --warn:#f0a48c; --warn-soft:#3a2620; --line:#3d332e; --rec:#e09a7e; --shadow:none; } }
   * { box-sizing:border-box; }
   html, body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif; }
+  h1, h2, .display { font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif; font-weight:600; letter-spacing:-.01em; }
   .app { max-width:430px; min-height:100vh; margin:0 auto; display:flex; flex-direction:column; position:relative; }
-  header { padding:18px 20px 10px; }
-  header h1 { font-size:1.4rem; margin:0; font-weight:700; }
-  header p { margin:2px 0 0; color:var(--muted); font-size:.9rem; }
-  main { flex:1; padding:4px 16px 110px; }
+  header { padding:22px 22px 6px; display:flex; align-items:center; gap:12px; }
+  header svg { width:44px; height:44px; flex:none; }
+  header h1 { font-size:1.45rem; margin:0; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:.88rem; }
+  main { flex:1; padding:6px 16px 120px; }
   nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:min(430px,100%); display:flex; background:var(--card);
-    border-top:1px solid var(--line); padding:8px 0 calc(8px + env(safe-area-inset-bottom)); }
+    border-top:1px solid var(--line); padding:8px 0 calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -6px 18px rgba(120,80,50,.06); }
   nav button { flex:1; background:none; border:0; color:var(--muted); font:inherit; font-size:.78rem; padding:6px 0; cursor:pointer; }
   nav button.on { color:var(--accent); font-weight:600; }
-  nav .ico { display:block; font-size:1.25rem; margin-bottom:2px; }
+  nav .ico { display:block; font-size:1.2rem; margin-bottom:2px; }
   .screen { display:none; } .screen.on { display:block; }
-  .card { background:var(--card); border-radius:var(--radius); padding:16px; margin:10px 0; box-shadow:0 1px 2px rgba(0,0,0,.05); }
-  .card h2 { font-size:1rem; margin:0 0 6px; } .card h3 { font-size:.92rem; margin:14px 0 4px; }
-  .muted { color:var(--muted); font-size:.9rem; margin:0; }
-  .warn { background:var(--warn-soft); color:var(--warn); border-radius:14px; padding:12px 14px; margin:10px 0; font-size:.92rem; }
-  .note { background:var(--accent-soft); border-radius:14px; padding:12px 14px; margin:10px 0; font-size:.92rem; }
-  .rec-wrap { text-align:center; padding:18px 0 6px; }
-  .rec-btn { width:132px; height:132px; border-radius:50%; border:0; background:var(--rec); color:#fff; font:inherit; font-weight:700;
-    font-size:1rem; cursor:pointer; box-shadow:0 6px 18px rgba(192,57,43,.35); }
-  .rec-btn.recording { animation:pulse 1.2s infinite; }
-  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.06); } }
-  .timer { font-size:1.6rem; font-variant-numeric:tabular-nums; margin-top:12px; font-weight:600; }
+  .card { background:var(--card); border-radius:var(--radius); padding:18px; margin:12px 0; box-shadow:var(--shadow); }
+  .card h2 { font-size:1.08rem; margin:0 0 6px; } .card h3 { font-size:.92rem; margin:16px 0 4px; }
+  .muted { color:var(--muted); font-size:.9rem; margin:0; line-height:1.45; }
+  .verdict { background:var(--sand); border-radius:18px; padding:16px; margin:12px 0; }
+  .verdict .tag { display:inline-block; background:var(--card); border-radius:999px; padding:4px 12px; font-size:.8rem; color:var(--muted); margin-bottom:8px; }
+  .verdict .headline { font-family:Georgia,serif; font-size:1.2rem; margin:0 0 6px; }
+  .warn { background:var(--warn-soft); color:var(--warn); border-radius:16px; padding:12px 14px; margin:12px 0; font-size:.92rem; line-height:1.45; }
+  .note { background:var(--sage-soft); border-radius:16px; padding:12px 14px; margin:10px 0; font-size:.92rem; }
+  .rec-wrap { text-align:center; padding:20px 0 8px; }
+  .rec-btn { width:140px; height:140px; border-radius:50%; border:0; background:var(--rec); color:var(--accent-ink); font:inherit; font-weight:600;
+    font-size:1.02rem; cursor:pointer; box-shadow:0 10px 26px rgba(201,120,90,.35); }
+  .rec-btn.recording { animation:pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.05); } }
+  .timer { font-size:1.7rem; font-variant-numeric:tabular-nums; margin-top:14px; font-family:Georgia,serif; }
   audio { width:100%; margin-top:10px; }
-  .field { margin:14px 0 0; } .field > label { display:block; font-weight:600; font-size:.95rem; margin-bottom:8px; }
+  .field { margin:16px 0 0; } .field > label { display:block; font-weight:600; font-size:.95rem; margin-bottom:8px; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; }
   .chip { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:8px 14px; font:inherit; font-size:.92rem; cursor:pointer; }
-  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
-  input[type=number], input[type=time], textarea { width:100%; font:inherit; font-size:1rem; padding:12px; border-radius:12px;
+  .chip.on { background:var(--sage); border-color:var(--sage); color:#1f2a22; }
+  input[type=number], input[type=time], textarea { width:100%; font:inherit; font-size:1rem; padding:12px; border-radius:14px;
     border:1px solid var(--line); background:var(--card); color:var(--ink); }
   textarea { resize:vertical; min-height:70px; }
-  .btn { width:100%; font:inherit; font-weight:600; font-size:1rem; padding:14px; border-radius:14px; border:0; background:var(--accent);
-    color:#fff; cursor:pointer; margin-top:16px; }
+  .btn { width:100%; font:inherit; font-weight:600; font-size:1rem; padding:15px; border-radius:16px; border:0; background:var(--accent);
+    color:var(--accent-ink); cursor:pointer; margin-top:16px; }
   .btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
   .btn:disabled { opacity:.4; }
   .btnrow { display:flex; gap:10px; } .btnrow .btn { margin-top:16px; }
-  .stat-row { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line); font-size:.95rem; }
+  .stat-row { display:flex; justify-content:space-between; padding:9px 0; border-top:1px solid var(--line); font-size:.94rem; }
   .stat-row:first-child { border-top:0; }
-  .sugg { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid var(--line); font-size:.95rem; }
-  .sugg:first-child { border-top:0; } .sugg .txt { flex:1; }
+  details summary { cursor:pointer; color:var(--muted); font-size:.9rem; margin-top:10px; }
+  .sugg { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:12px 0; border-top:1px solid var(--line); font-size:.95rem; }
+  .sugg:first-child { border-top:0; } .sugg .txt { flex:1; line-height:1.4; }
   .rate { display:flex; gap:6px; }
-  .rate button { font:inherit; font-size:1rem; width:40px; height:36px; border-radius:10px; border:1px solid var(--line); background:var(--card); cursor:pointer; color:var(--ink); }
-  .rate button[aria-pressed="true"].up { background:var(--accent-soft); border-color:var(--accent); }
+  .rate button { font:inherit; font-size:1.05rem; width:42px; height:38px; border-radius:12px; border:1px solid var(--line); background:var(--card); cursor:pointer; color:var(--ink); }
+  .rate button[aria-pressed="true"].up { background:var(--sage-soft); border-color:var(--sage); }
   .rate button[aria-pressed="true"].down { background:var(--warn-soft); border-color:var(--warn); }
-  .hist { padding:12px 0; border-top:1px solid var(--line); } .hist:first-child { border-top:0; }
+  .hist { padding:14px 0; border-top:1px solid var(--line); } .hist:first-child { border-top:0; }
   .hist .when { font-weight:600; font-size:.95rem; } .hist .meta { color:var(--muted); font-size:.85rem; margin-top:2px; }
-  .stat { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line); font-size:.92rem; }
+  .stat { display:flex; justify-content:space-between; padding:9px 0; border-top:1px solid var(--line); font-size:.92rem; }
   .stat:first-child { border-top:0; }
   .kpis { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-  .kpi { background:var(--accent-soft); border-radius:14px; padding:12px; }
-  .kpi .v { font-size:1.5rem; font-weight:700; } .kpi .l { font-size:.8rem; color:var(--muted); margin-top:2px; }
+  .kpi { background:var(--sand); border-radius:18px; padding:14px; }
+  .kpi .v { font-family:Georgia,serif; font-size:1.6rem; } .kpi .l { font-size:.8rem; color:var(--muted); margin-top:2px; }
   svg.chart { width:100%; height:auto; margin-top:8px; }
-  .howto ol { padding-left:20px; margin:6px 0 0; } .howto li { margin:6px 0; font-size:.95rem; }
-  .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:var(--ink); color:var(--bg);
+  .howto ol { padding-left:20px; margin:6px 0 0; } .howto li { margin:8px 0; font-size:.95rem; line-height:1.45; }
+  .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:var(--ink); color:var(--bg);
     padding:10px 16px; border-radius:999px; font-size:.9rem; opacity:0; transition:opacity .2s; pointer-events:none; }
   .toast.show { opacity:1; }
   textarea.json { font-family:ui-monospace,monospace; font-size:.8rem; min-height:160px; margin-top:10px; }
@@ -72,14 +80,25 @@
 </head>
 <body>
 <div class="app">
-  <header><h1 id="title">New cry</h1><p id="subtitle">Record the cry, then see the results</p></header>
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" fill="var(--sand)"/>
+      <path d="M40 14a18 18 0 1 0 10 30A15 15 0 0 1 40 14z" fill="var(--accent)"/>
+      <circle cx="46" cy="20" r="2.5" fill="var(--sage)"/>
+      <circle cx="52" cy="30" r="1.8" fill="var(--sage)"/>
+    </svg>
+    <div>
+      <h1 id="title">New cry</h1>
+      <p id="subtitle">Record a cry and look at what the sound shows</p>
+    </div>
+  </header>
 
   <main>
     <!-- 1. RECORD -->
     <section class="screen on" id="s-record">
       <div class="card">
         <h2>Record the cry</h2>
-        <p class="muted">Tap to start, tap again to stop. Recording stops automatically after 60 seconds.</p>
+        <p class="muted">Tap to start and tap again to stop. It stops by itself after 60 seconds. Recordings stay on this phone.</p>
         <div class="rec-wrap">
           <button class="rec-btn" id="recBtn">Record</button>
           <div class="timer" id="timer">0:00</div>
@@ -94,21 +113,29 @@
 
     <!-- 2. RESULTS -->
     <section class="screen" id="s-results">
+      <div class="verdict">
+        <span class="tag">Result</span>
+        <p class="headline" id="headline">Analysing…</p>
+        <p class="muted" id="summary"></p>
+      </div>
+      <div class="warn">The sound alone cannot tell whether the baby is hungry or tired, so the cause is not identified here. Use the checks below.</div>
+
       <div class="card">
-        <h2>Your recording</h2>
+        <h2>What the recording shows</h2>
         <div id="analysis"><p class="muted">Analysing…</p></div>
       </div>
-      <div class="warn">The audio alone cannot tell whether the baby is hungry or tired. The recording is measured above, but the cause is not identified from sound yet.</div>
+
       <div class="card">
-        <h2>What to check now</h2>
+        <h2>Quick checks</h2>
         <p class="muted" id="ctxNote"></p>
         <div id="guidance"></div>
         <button class="btn ghost" id="editCtx">Add or edit context</button>
       </div>
       <div id="flags"></div>
+
       <div class="card">
-        <h2>Rate the suggestions</h2>
-        <p class="muted">👍 or 👎 on each one. The order adapts to what works for your baby over time.</p>
+        <h2>Was it helpful?</h2>
+        <p class="muted">Mark each check 👍 or 👎. The order adapts to what works for your baby over time.</p>
         <div id="checklist"></div>
       </div>
       <div class="btnrow">
@@ -121,7 +148,7 @@
     <section class="screen" id="s-context">
       <div class="card">
         <h2>Context</h2>
-        <p class="muted">The more detail you add, the more specific the guidance.</p>
+        <p class="muted">The more you add, the more specific the checks.</p>
         <div class="field"><label for="lastFeed">Last feed</label><input id="lastFeed" type="time"></div>
         <div class="field"><label>Time awake</label>
           <div class="chips" id="awakeChips">
@@ -145,15 +172,15 @@
       </div>
       <div class="btnrow">
         <button class="btn ghost" id="ctxBack">Back to results</button>
-        <button class="btn" id="ctxDone">Update results</button>
+        <button class="btn" id="ctxDone">Update checks</button>
       </div>
     </section>
 
     <!-- PERFORMANCE -->
     <section class="screen" id="s-hist">
       <div class="card">
-        <h2>How often suggestions were useful</h2>
-        <p class="muted">Share of rated suggestions marked 👍. If the ordering learns, this should rise as ratings grow.</p>
+        <h2>How often checks were useful</h2>
+        <p class="muted">Share of checks marked 👍. If the order learns, this should rise as ratings grow.</p>
         <div class="kpis">
           <div class="kpi"><div class="v" id="k7">–</div><div class="l" id="k7n">Last 7 days</div></div>
           <div class="kpi"><div class="v" id="k30">–</div><div class="l" id="k30n">Last 30 days</div></div>
@@ -163,10 +190,10 @@
           <div class="kpi"><div class="v" id="kcount">0</div><div class="l">Ratings recorded</div></div>
         </div>
         <h3>Weekly trend (last 8 weeks)</h3>
-        <svg class="chart" id="chart" viewBox="0 0 320 160" role="img" aria-label="Weekly share of useful suggestions"></svg>
+        <svg class="chart" id="chart" viewBox="0 0 320 160" role="img" aria-label="Weekly share of useful checks"></svg>
         <p class="muted" id="chartNote"></p>
       </div>
-      <div class="card"><h2>Per suggestion</h2>
+      <div class="card"><h2>Per check</h2>
         <p class="muted">Smoothed estimate: (useful + 1) / (rated + 2).</p>
         <div id="stats" style="margin-top:8px"></div></div>
       <div class="card" id="histList"><p class="muted">No entries yet.</p></div>
@@ -179,16 +206,16 @@
       <div class="card howto">
         <h2>How it works</h2>
         <ol>
-          <li><strong>Record.</strong> Tap Record while the baby is crying. The audio stays on this device.</li>
-          <li><strong>See results.</strong> The recording is measured (duration, loudness, pitch). The app says plainly that sound alone does not identify the cause.</li>
-          <li><strong>Add context (optional).</strong> Last feed, time awake, diaper, temperature. Simple rules turn this into guidance, for example "last feed was over 2 hours ago".</li>
-          <li><strong>Rate suggestions.</strong> 👍 or 👎. Each rating updates the estimates.</li>
-          <li><strong>Learn.</strong> Thompson sampling changes the order of suggestions over time. A logistic regression is planned for later, once there are enough ratings.</li>
+          <li><strong>Record.</strong> Tap Record while the baby is crying. The audio stays on this phone.</li>
+          <li><strong>See results.</strong> The app describes the recording (length, loudness, how continuous the crying is) and says plainly that the sound alone does not identify the cause.</li>
+          <li><strong>Add context (optional).</strong> Last feed, time awake, diaper, temperature. Simple rules turn it into checks.</li>
+          <li><strong>Rate checks.</strong> 👍 or 👎. Each rating updates the estimates.</li>
+          <li><strong>Learn.</strong> Thompson sampling changes the order of checks over time. A logistic regression is planned for later, once there are enough ratings.</li>
         </ol>
       </div>
       <div class="card">
         <h2>Data source</h2>
-        <p class="muted">The research baseline used the Donate-a-Cry corpus (ODbL), published at <a href="https://github.com/gveres/donateacry-corpus" target="_blank" rel="noopener">github.com/gveres/donateacry-corpus</a>. It was used only to test whether cries can be classified. It is not connected to this app, and it does not decide any result shown here.</p>
+        <p class="muted">The research baseline used the Donate-a-Cry corpus (ODbL), published at <a href="https://github.com/gveres/donateacry-corpus" target="_blank" rel="noopener">github.com/gveres/donateacry-corpus</a>. It was used only to test whether cries can be classified. It is not connected to this app and does not decide any result shown here.</p>
       </div>
       <div class="card">
         <h2>Privacy</h2>
@@ -200,7 +227,7 @@
       </div>
       <div class="card">
         <h2>What this tool is not</h2>
-        <p class="muted">It is not a diagnosis. Its results are guidance based on the recording and the context you enter.</p>
+        <p class="muted">It is not a diagnosis. It describes the recording and suggests checks based on the context you enter.</p>
       </div>
     </section>
   </main>
@@ -219,13 +246,13 @@
   var $ = function (id) { return document.getElementById(id); };
   var pick = { awake: "", diaper: "", calm: "" }, current = [], liveRatings = {};
   var rec = { mr: null, chunks: [], stream: null, t0: 0, timer: null, blob: null, mime: "" };
-  var analysis = null, currentScreen = "s-record";
+  var analysis = null;
   var TITLES = {
-    "s-record": ["New cry", "Record the cry, then see the results"],
-    "s-results": ["Results", "What the recording shows"],
-    "s-context": ["Context", "Optional details for guidance"],
-    "s-hist": ["Performance", "How suggestions are doing over time"],
-    "s-info": ["How it works", ""]
+    "s-record": ["New cry", "Record a cry and look at what the sound shows"],
+    "s-results": ["Result", "What the recording shows"],
+    "s-context": ["Context", "Optional details for the checks"],
+    "s-hist": ["Performance", "How the checks are doing over time"],
+    "s-info": ["How it works", "What this app does"]
   };
   var LABELS = {
     feed: "Check the time of the last feed. If it was recent, hunger is less likely.",
@@ -241,7 +268,6 @@
   function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
 
   function show(id) {
-    currentScreen = id;
     document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("on"); });
     $(id).classList.add("on");
     document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === id || (id !== "s-hist" && id !== "s-info" && b.dataset.tab === "s-record")); });
@@ -284,7 +310,7 @@
         for (var i = 0; i + N <= x.length; i += hop) {
           var e = 0; for (var j = 0; j < N; j++) e += x[i + j] * x[i + j];
           var rms = Math.sqrt(e / N); rmsDb.push(20 * Math.log10(rms + 1e-9));
-          if (rms > 0.02) { // voiced-ish frame: estimate pitch by autocorrelation in 250–800 Hz
+          if (rms > 0.02) { // voiced-ish frame: pitch by autocorrelation in 250–800 Hz
             var lo = Math.floor(sr / 800), hi = Math.floor(sr / 250), best = 0, bestLag = 0, r0 = 0;
             for (j = 0; j < N; j++) r0 += x[i + j] * x[i + j];
             for (var lag = lo; lag <= hi && lag < N; lag++) {
@@ -294,7 +320,7 @@
             if (r0 > 0 && best / r0 > 0.3 && bestLag > 0) f0.push(sr / bestLag);
           }
         }
-        ctx.close && ctx.close();
+        if (ctx.close) ctx.close();
         var loud = rmsDb.length ? Math.max.apply(null, rmsDb) : -90;
         var active = rmsDb.filter(function (d) { return d > loud - 20; }).length / Math.max(1, rmsDb.length);
         f0.sort(function (a, b) { return a - b; });
@@ -304,16 +330,34 @@
     });
   }
 
-  function renderAnalysis() {
-    if (!analysis) { $("analysis").innerHTML = '<p class="muted">Analysing…</p>'; return; }
-    $("analysis").innerHTML =
-      '<div class="stat-row"><span>Length</span><span>' + analysis.durationS + " s</span></div>" +
-      '<div class="stat-row"><span>Peak loudness</span><span>' + analysis.peakDb + " dB</span></div>" +
-      '<div class="stat-row"><span>Time with crying sound</span><span>' + analysis.activePct + "%</span></div>" +
-      '<div class="stat-row"><span>Typical pitch</span><span>' + (analysis.pitchHz ? analysis.pitchHz + " Hz" : "not detected") + "</span></div>";
+  // Plain-language description, built only from the measurements
+  function describe(m) {
+    var len = m.durationS < 5 ? "A short cry" : (m.durationS < 20 ? "A cry of moderate length" : "A long cry");
+    var vol = m.peakDb > -12 ? "loud" : (m.peakDb > -24 ? "medium volume" : "quiet");
+    var cont = m.activePct >= 60 ? "steady" : "in bursts";
+    return { headline: len + ", " + vol + ", " + cont + ".",
+      summary: "Length " + m.durationS + " s. Measured from the recording only." };
   }
 
-  // ---- Guidance from context (simple rules, not a model) ----
+  function renderAnalysis() {
+    if (!analysis) {
+      $("headline").textContent = "Analysing…";
+      $("summary").textContent = "";
+      $("analysis").innerHTML = '<p class="muted">Analysing…</p>';
+      return;
+    }
+    var d = describe(analysis);
+    $("headline").textContent = d.headline;
+    $("summary").textContent = "Cause not identified. " + d.summary;
+    $("analysis").innerHTML =
+      '<div class="stat-row"><span>Length</span><span>' + analysis.durationS + " s</span></div>" +
+      '<div class="stat-row"><span>Loudest moment</span><span>' + analysis.peakDb + " dB</span></div>" +
+      '<div class="stat-row"><span>Time with crying sound</span><span>' + analysis.activePct + "%</span></div>" +
+      '<details><summary>Technical detail</summary>' +
+      '<div class="stat-row"><span>Typical pitch</span><span>' + (analysis.pitchHz ? analysis.pitchHz + " Hz" : "not detected") + "</span></div></details>";
+  }
+
+  // ---- Checks from context (simple rules, not a model) ----
   function gather() {
     return {
       savedAt: new Date().toISOString(), hasAudio: !!rec.blob,
@@ -335,16 +379,16 @@
   function guidanceText(r) {
     var lines = [];
     var h = hoursSinceFeed(r.lastFeed);
-    if (h !== null && h >= 2) lines.push("Last feed was about " + h.toFixed(1) + " h ago, so hunger is possible.");
-    if (r.awakeMinutes !== null && r.awakeMinutes >= 90) lines.push("Awake for about " + r.awakeMinutes + " min, so tiredness is possible.");
-    if (r.diaper === "wet") lines.push("Diaper is wet or soiled, which may be bothering the baby.");
+    if (h !== null && h >= 2) lines.push("The last feed was about " + h.toFixed(1) + " h ago. Hunger is possible.");
+    if (r.awakeMinutes !== null && r.awakeMinutes >= 90) lines.push("Awake for about " + r.awakeMinutes + " min. Tiredness is possible.");
+    if (r.diaper === "wet") lines.push("The diaper is wet or soiled, which may be bothering the baby.");
     if (r.temperatureC !== null && r.temperatureC >= 38) lines.push("Temperature is 38 °C or higher: contact your pediatrician.");
     return lines;
   }
   function flags(r) {
     var f = [];
     if (r.temperatureC !== null && r.temperatureC >= 38) f.push("Temperature of 38 °C or higher: contact your pediatrician.");
-    if (r.calmedBy === "none") f.push("Not calmed yet: if it continues, contact your pediatrician.");
+    if (r.calmedBy === "none") f.push("Not calmed yet. If crying continues, contact your pediatrician.");
     return f;
   }
 
@@ -388,7 +432,7 @@
     renderAnalysis();
     var g = guidanceText(r);
     $("ctxNote").textContent = (r.lastFeed || r.awakeMinutes !== null || r.diaper || r.temperatureC !== null || r.calmedBy)
-      ? "Based on the context you entered:" : "Add context to get specific guidance. Without it, these are general checks.";
+      ? "Based on the context you entered:" : "Add context for more specific checks. Without it, these are general checks.";
     $("guidance").innerHTML = g.length ? g.map(function (t) { return '<div class="note">' + t + "</div>"; }).join("") : "";
     $("flags").innerHTML = flags(r).map(function (t) { return '<div class="warn">' + t + "</div>"; }).join("");
     $("checklist").innerHTML = current.map(function (s) {
@@ -437,7 +481,7 @@
     show("s-results");
     refreshSuggestions();
     measure(rec.blob).then(function (m) { analysis = m; renderAnalysis(); })
-      .catch(function () { analysis = null; $("analysis").innerHTML = '<p class="muted">The recording could not be measured in this browser.</p>'; });
+      .catch(function () { analysis = null; $("headline").textContent = "The recording could not be read in this browser."; $("summary").textContent = ""; $("analysis").innerHTML = ""; });
   });
   $("backRec").addEventListener("click", function () { resetRecording(); show("s-record"); });
   $("editCtx").addEventListener("click", function () { show("s-context"); });
@@ -516,14 +560,14 @@
       var label = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
       if (w.pct === null) svg += '<text x="' + (x + bw / 2) + '" y="' + (base - 6) + '" text-anchor="middle" font-size="11" style="fill:var(--muted)">–</text>';
       else { var h = Math.max(2, (w.pct / 100) * (base - top));
-        svg += '<rect x="' + x + '" y="' + (base - h) + '" width="' + bw + '" height="' + h + '" rx="6" style="fill:var(--accent)"/>';
+        svg += '<rect x="' + x + '" y="' + (base - h) + '" width="' + bw + '" height="' + h + '" rx="8" style="fill:var(--sage)"/>';
         svg += '<text x="' + (x + bw / 2) + '" y="' + (base - h - 4) + '" text-anchor="middle" font-size="11" style="fill:var(--ink)">' + w.pct + '%</text>'; }
       svg += '<text x="' + (x + bw / 2) + '" y="' + (base + 14) + '" text-anchor="middle" font-size="9" style="fill:var(--muted)">' + label + '</text>';
       svg += '<text x="' + (x + bw / 2) + '" y="' + (base + 26) + '" text-anchor="middle" font-size="9" style="fill:var(--muted)">n=' + w.n + '</text>';
     });
     $("chart").innerHTML = svg;
-    $("chartNote").textContent = sall.n === 0 ? "No ratings yet. Rate a few suggestions to start the trend."
-      : (sall.n < 20 ? "Few ratings so far (" + sall.n + "). The trend is early and noisy; it becomes meaningful after roughly 20 ratings per week." : "Each bar is the share of suggestions marked useful that week. n = ratings that week.");
+    $("chartNote").textContent = sall.n === 0 ? "No ratings yet. Rate a few checks to start the trend."
+      : (sall.n < 20 ? "Few ratings so far (" + sall.n + "). The trend is early and noisy; it becomes meaningful after roughly 20 ratings per week." : "Each bar is the share of checks marked useful that week. n = ratings that week.");
   }
   function renderStats(list) {
     var agg = learnedCounts(list);

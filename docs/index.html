@@ -9,9 +9,8 @@
     --accent-soft:#e3f0ec; --warn:#b6523a; --warn-soft:#fbece8; --line:#e4e2dd; --radius:18px; --rec:#c0392b; }
   @media (prefers-color-scheme: dark) { :root { --bg:#151516; --card:#1f1f21; --ink:#f2f2f4; --muted:#a1a1a6;
     --accent:#6cc0a6; --accent-soft:#1d2f2a; --warn:#f08b72; --warn-soft:#34221e; --line:#2e2e31; --rec:#ff6b5b; } }
-  * { box-sizing: border-box; }
+  * { box-sizing:border-box; }
   html, body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif; }
-  body { overflow-y:auto; }
   .app { max-width:430px; min-height:100vh; margin:0 auto; display:flex; flex-direction:column; position:relative; }
   header { padding:18px 20px 10px; }
   header h1 { font-size:1.4rem; margin:0; font-weight:700; }
@@ -27,9 +26,7 @@
   .card h2 { font-size:1rem; margin:0 0 6px; } .card h3 { font-size:.92rem; margin:14px 0 4px; }
   .muted { color:var(--muted); font-size:.9rem; margin:0; }
   .warn { background:var(--warn-soft); color:var(--warn); border-radius:14px; padding:12px 14px; margin:10px 0; font-size:.92rem; }
-  .steps { display:flex; gap:6px; margin:6px 0 2px; } .steps span { flex:1; height:4px; border-radius:4px; background:var(--line); }
-  .steps span.on { background:var(--accent); }
-  .step-label { font-size:.8rem; color:var(--muted); margin-top:6px; }
+  .note { background:var(--accent-soft); border-radius:14px; padding:12px 14px; margin:10px 0; font-size:.92rem; }
   .rec-wrap { text-align:center; padding:18px 0 6px; }
   .rec-btn { width:132px; height:132px; border-radius:50%; border:0; background:var(--rec); color:#fff; font:inherit; font-weight:700;
     font-size:1rem; cursor:pointer; box-shadow:0 6px 18px rgba(192,57,43,.35); }
@@ -49,6 +46,8 @@
   .btn.ghost { background:transparent; color:var(--accent); border:1px solid var(--accent); }
   .btn:disabled { opacity:.4; }
   .btnrow { display:flex; gap:10px; } .btnrow .btn { margin-top:16px; }
+  .stat-row { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line); font-size:.95rem; }
+  .stat-row:first-child { border-top:0; }
   .sugg { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid var(--line); font-size:.95rem; }
   .sugg:first-child { border-top:0; } .sugg .txt { flex:1; }
   .rate { display:flex; gap:6px; }
@@ -73,72 +72,84 @@
 </head>
 <body>
 <div class="app">
-  <header><h1 id="title">New cry</h1><p id="subtitle">Record, then log what's happening</p></header>
+  <header><h1 id="title">New cry</h1><p id="subtitle">Record the cry, then see the results</p></header>
 
   <main>
-    <!-- NEW CRY: record -> context -> suggestions -->
-    <section class="screen on" id="s-new">
-      <div class="steps"><span class="on" id="p1"></span><span id="p2"></span><span id="p3"></span></div>
-      <div class="step-label" id="stepLabel">Step 1 of 3 · Record</div>
-
-      <div id="step1">
-        <div class="card">
-          <h2>Record the cry</h2>
-          <p class="muted">Tap to start, tap again to stop. Recording stops automatically after 60 seconds.</p>
-          <div class="rec-wrap">
-            <button class="rec-btn" id="recBtn">Record</button>
-            <div class="timer" id="timer">0:00</div>
-          </div>
-          <audio id="player" controls style="display:none"></audio>
-          <p class="muted" id="recStatus"></p>
+    <!-- 1. RECORD -->
+    <section class="screen on" id="s-record">
+      <div class="card">
+        <h2>Record the cry</h2>
+        <p class="muted">Tap to start, tap again to stop. Recording stops automatically after 60 seconds.</p>
+        <div class="rec-wrap">
+          <button class="rec-btn" id="recBtn">Record</button>
+          <div class="timer" id="timer">0:00</div>
         </div>
-        <p class="muted" style="padding:0 4px">The recording stays on this device. It is not used to classify the cry yet; suggestions come from the context you enter and your ratings.</p>
+        <audio id="player" controls style="display:none"></audio>
+        <p class="muted" id="recStatus"></p>
       </div>
-
-      <div id="step2" style="display:none">
-        <div class="card">
-          <h2>Context</h2>
-          <p class="muted">The more detail you add, the more useful the suggestions.</p>
-          <div class="field"><label for="lastFeed">Last feed</label><input id="lastFeed" type="time"></div>
-          <div class="field"><label>Time awake</label>
-            <div class="chips" id="awakeChips">
-              <button class="chip" data-v="15">15 min</button><button class="chip" data-v="30">30 min</button>
-              <button class="chip" data-v="60">1 h</button><button class="chip" data-v="90">1.5 h</button>
-              <button class="chip" data-v="120">2 h+</button>
-            </div></div>
-          <div class="field"><label>Diaper</label>
-            <div class="chips" id="diaperChips">
-              <button class="chip" data-v="ok">Clean</button><button class="chip" data-v="wet">Wet or soiled</button>
-            </div></div>
-          <div class="field"><label for="temp">Temperature (°C)</label>
-            <input id="temp" type="number" min="30" max="45" step="0.1" inputmode="decimal" placeholder="Optional"></div>
-          <div class="field"><label>Calmed down by…</label>
-            <div class="chips" id="calmChips">
-              <button class="chip" data-v="feed">Feeding</button><button class="chip" data-v="sleep">Falling asleep</button>
-              <button class="chip" data-v="held">Being held</button><button class="chip" data-v="diaper">Diaper change</button>
-              <button class="chip" data-v="other">Other</button><button class="chip" data-v="none">Not yet</button>
-            </div></div>
-          <div class="field"><label for="notes">Notes</label><textarea id="notes" placeholder="Anything else you want to remember"></textarea></div>
-        </div>
-        <div id="flags"></div>
-      </div>
-
-      <div id="step3" style="display:none">
-        <div class="card">
-          <h2>What to check now</h2>
-          <p class="muted">Guidance based on the context only. Tap 👍 or 👎 on each suggestion. The order adapts to what works for your baby.</p>
-          <div id="checklist"></div>
-        </div>
-        <div class="warn">If the baby has a fever, cries persistently or can't be soothed, isn't feeding well or is unusually sleepy, contact your pediatrician.</div>
-      </div>
-
       <div class="btnrow">
-        <button class="btn ghost" id="back" style="display:none">Back</button>
-        <button class="btn" id="next" disabled>Next</button>
+        <button class="btn" id="submit" disabled>Submit and see results</button>
       </div>
     </section>
 
-    <!-- PERFORMANCE AND HISTORY -->
+    <!-- 2. RESULTS -->
+    <section class="screen" id="s-results">
+      <div class="card">
+        <h2>Your recording</h2>
+        <div id="analysis"><p class="muted">Analysing…</p></div>
+      </div>
+      <div class="warn">The audio alone cannot tell whether the baby is hungry or tired. The recording is measured above, but the cause is not identified from sound yet.</div>
+      <div class="card">
+        <h2>What to check now</h2>
+        <p class="muted" id="ctxNote"></p>
+        <div id="guidance"></div>
+        <button class="btn ghost" id="editCtx">Add or edit context</button>
+      </div>
+      <div id="flags"></div>
+      <div class="card">
+        <h2>Rate the suggestions</h2>
+        <p class="muted">👍 or 👎 on each one. The order adapts to what works for your baby over time.</p>
+        <div id="checklist"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" id="backRec">Record again</button>
+        <button class="btn" id="save">Save entry</button>
+      </div>
+    </section>
+
+    <!-- 3. CONTEXT (optional) -->
+    <section class="screen" id="s-context">
+      <div class="card">
+        <h2>Context</h2>
+        <p class="muted">The more detail you add, the more specific the guidance.</p>
+        <div class="field"><label for="lastFeed">Last feed</label><input id="lastFeed" type="time"></div>
+        <div class="field"><label>Time awake</label>
+          <div class="chips" id="awakeChips">
+            <button class="chip" data-v="15">15 min</button><button class="chip" data-v="30">30 min</button>
+            <button class="chip" data-v="60">1 h</button><button class="chip" data-v="90">1.5 h</button>
+            <button class="chip" data-v="120">2 h+</button>
+          </div></div>
+        <div class="field"><label>Diaper</label>
+          <div class="chips" id="diaperChips">
+            <button class="chip" data-v="ok">Clean</button><button class="chip" data-v="wet">Wet or soiled</button>
+          </div></div>
+        <div class="field"><label for="temp">Temperature (°C)</label>
+          <input id="temp" type="number" min="30" max="45" step="0.1" inputmode="decimal" placeholder="Optional"></div>
+        <div class="field"><label>Calmed down by…</label>
+          <div class="chips" id="calmChips">
+            <button class="chip" data-v="feed">Feeding</button><button class="chip" data-v="sleep">Falling asleep</button>
+            <button class="chip" data-v="held">Being held</button><button class="chip" data-v="diaper">Diaper change</button>
+            <button class="chip" data-v="other">Other</button><button class="chip" data-v="none">Not yet</button>
+          </div></div>
+        <div class="field"><label for="notes">Notes</label><textarea id="notes" placeholder="Anything else you want to remember"></textarea></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" id="ctxBack">Back to results</button>
+        <button class="btn" id="ctxDone">Update results</button>
+      </div>
+    </section>
+
+    <!-- PERFORMANCE -->
     <section class="screen" id="s-hist">
       <div class="card">
         <h2>How often suggestions were useful</h2>
@@ -158,7 +169,6 @@
       <div class="card"><h2>Per suggestion</h2>
         <p class="muted">Smoothed estimate: (useful + 1) / (rated + 2).</p>
         <div id="stats" style="margin-top:8px"></div></div>
-      <div class="card"><h2>Entries</h2><p class="muted">Saved in this browser.</p></div>
       <div class="card" id="histList"><p class="muted">No entries yet.</p></div>
       <div class="btnrow"><button class="btn ghost" id="exportBtn">Export JSON</button></div>
       <textarea id="jsonOut" class="json" readonly style="display:none"></textarea>
@@ -170,27 +180,19 @@
         <h2>How it works</h2>
         <ol>
           <li><strong>Record.</strong> Tap Record while the baby is crying. The audio stays on this device.</li>
-          <li><strong>Describe the context.</strong> Last feed, time awake, diaper, temperature and what calmed the baby last time.</li>
-          <li><strong>Get suggestions.</strong> Safety checks (temperature, diaper) always appear when they apply. Other suggestions are chosen by Thompson sampling, which favours the ones you rated useful.</li>
-          <li><strong>Rate them.</strong> 👍 or 👎 on each suggestion.</li>
-          <li><strong>Learn.</strong> Ratings update each suggestion's estimate and change the order next time.</li>
+          <li><strong>See results.</strong> The recording is measured (duration, loudness, pitch). The app says plainly that sound alone does not identify the cause.</li>
+          <li><strong>Add context (optional).</strong> Last feed, time awake, diaper, temperature. Simple rules turn this into guidance, for example "last feed was over 2 hours ago".</li>
+          <li><strong>Rate suggestions.</strong> 👍 or 👎. Each rating updates the estimates.</li>
+          <li><strong>Learn.</strong> Thompson sampling changes the order of suggestions over time. A logistic regression is planned for later, once there are enough ratings.</li>
         </ol>
       </div>
       <div class="card">
-        <h2>The algorithms</h2>
-        <h3>1. Thompson sampling (active)</h3>
-        <p class="muted">Each suggestion has a Beta distribution over how often you find it useful. Each visit draws a sample per suggestion and shows the best ones. It works from the first rating.</p>
-        <h3>2. Online logistic regression (planned)</h3>
-        <p class="muted">After about 50 ratings it will learn from context features and be regularised towards a population prior. It will only be used if it beats the simple estimate in a leave-one-out check on your own data.</p>
+        <h2>Data source</h2>
+        <p class="muted">The research baseline used the Donate-a-Cry corpus (ODbL), published at <a href="https://github.com/gveres/donateacry-corpus" target="_blank" rel="noopener">github.com/gveres/donateacry-corpus</a>. It was used only to test whether cries can be classified. It is not connected to this app, and it does not decide any result shown here.</p>
       </div>
       <div class="card">
-        <h2>Audio</h2>
-        <p class="muted">The recording is kept on this device. Audio classification is not active yet: the audio is not used to decide the cause of the cry.</p>
-      </div>
-      <div class="card">
-        <h2>Where the data comes from</h2>
-        <p class="muted">Entries, ratings and recordings stay in this browser. Nothing is sent to a server.</p>
-        <p class="muted" style="margin-top:8px">Research baseline: the Donate-a-Cry corpus (ODbL), used only to explore whether cries can be classified. It is not connected to this app. <a href="https://github.com/gveres/donateacry-corpus" target="_blank" rel="noopener">github.com/gveres/donateacry-corpus</a></p>
+        <h2>Privacy</h2>
+        <p class="muted">Recordings, entries and ratings stay in this browser. Nothing is sent to a server.</p>
       </div>
       <div class="card">
         <h2>When to see a pediatrician</h2>
@@ -198,13 +200,13 @@
       </div>
       <div class="card">
         <h2>What this tool is not</h2>
-        <p class="muted">It does not diagnose the cause of a cry. Audio alone cannot reliably tell hunger apart from tiredness, so the suggestions are guidance, not a diagnosis.</p>
+        <p class="muted">It is not a diagnosis. Its results are guidance based on the recording and the context you enter.</p>
       </div>
     </section>
   </main>
 
   <nav>
-    <button class="on" data-tab="s-new"><span class="ico">＋</span>New cry</button>
+    <button class="on" data-tab="s-record"><span class="ico">＋</span>New cry</button>
     <button data-tab="s-hist"><span class="ico">☰</span>Performance</button>
     <button data-tab="s-info"><span class="ico">ⓘ</span>How it works</button>
   </nav>
@@ -213,11 +215,18 @@
 
 <script>
 (function () {
-  var KEY = "cry-log-v1", DAY = 864e5, MAX_SEC = 60;
+  var KEY = "cry-log-v1", DAY = 864e5, MAX_SEC = 60, SHOW_OPTIONAL = 2;
   var $ = function (id) { return document.getElementById(id); };
-  var step = 1, pick = { awake: "", diaper: "", calm: "" }, current = [], liveRatings = {};
+  var pick = { awake: "", diaper: "", calm: "" }, current = [], liveRatings = {};
   var rec = { mr: null, chunks: [], stream: null, t0: 0, timer: null, blob: null, mime: "" };
-  var TITLES = { "s-new": ["New cry", "Record, then log what's happening"], "s-hist": ["Performance", "How suggestions are doing over time"], "s-info": ["How it works", ""] };
+  var analysis = null, currentScreen = "s-record";
+  var TITLES = {
+    "s-record": ["New cry", "Record the cry, then see the results"],
+    "s-results": ["Results", "What the recording shows"],
+    "s-context": ["Context", "Optional details for guidance"],
+    "s-hist": ["Performance", "How suggestions are doing over time"],
+    "s-info": ["How it works", ""]
+  };
   var LABELS = {
     feed: "Check the time of the last feed. If it was recent, hunger is less likely.",
     awake: "Compare the time awake with how long your baby usually stays awake.",
@@ -229,6 +238,16 @@
   function readLog() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
   function writeLog(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
   function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("show"); }, 1800); }
+  function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+
+  function show(id) {
+    currentScreen = id;
+    document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("on"); });
+    $(id).classList.add("on");
+    document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("on", b.dataset.tab === id || (id !== "s-hist" && id !== "s-info" && b.dataset.tab === "s-record")); });
+    $("title").textContent = TITLES[id][0]; $("subtitle").textContent = TITLES[id][1];
+    window.scrollTo(0, 0);
+  }
 
   // ---- Audio storage (IndexedDB, falls back to memory) ----
   var memAudio = {};
@@ -237,69 +256,97 @@
       if (!window.indexedDB) return rej(new Error("no idb"));
       var req = indexedDB.open("cry-audio", 1);
       req.onupgradeneeded = function () { req.result.createObjectStore("audio"); };
-      req.onsuccess = function () { res(req.result); };
-      req.onerror = function () { rej(req.error); };
+      req.onsuccess = function () { res(req.result); }; req.onerror = function () { rej(req.error); };
     });
   }
   function saveAudio(id, blob) {
-    return openDB().then(function (db) {
-      return new Promise(function (res, rej) {
-        var tx = db.transaction("audio", "readwrite"); tx.objectStore("audio").put(blob, id);
-        tx.oncomplete = res; tx.onerror = function () { rej(tx.error); };
-      });
+    return openDB().then(function (db) { return new Promise(function (res, rej) {
+      var tx = db.transaction("audio", "readwrite"); tx.objectStore("audio").put(blob, id);
+      tx.oncomplete = res; tx.onerror = function () { rej(tx.error); }; });
     }).catch(function () { memAudio[id] = blob; });
   }
   function loadAudio(id) {
     if (memAudio[id]) return Promise.resolve(memAudio[id]);
-    return openDB().then(function (db) {
-      return new Promise(function (res, rej) {
-        var req = db.transaction("audio").objectStore("audio").get(id);
-        req.onsuccess = function () { res(req.result || null); }; req.onerror = function () { rej(req.error); };
-      });
+    return openDB().then(function (db) { return new Promise(function (res, rej) {
+      var req = db.transaction("audio").objectStore("audio").get(id);
+      req.onsuccess = function () { res(req.result || null); }; req.onerror = function () { rej(req.error); }; });
     }).catch(function () { return null; });
   }
 
-  // ---- Recording ----
-  function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
-  function setRecording(on) {
-    var b = $("recBtn");
-    b.textContent = on ? "Stop" : (rec.blob ? "Re-record" : "Record");
-    b.classList.toggle("recording", on);
+  // ---- Measuring the recording (real numbers from the file) ----
+  function measure(blob) {
+    return blob.arrayBuffer().then(function (buf) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      var ctx = new AC();
+      return ctx.decodeAudioData(buf).then(function (audio) {
+        var x = audio.getChannelData(0), sr = audio.sampleRate, dur = audio.duration;
+        var N = 1024, hop = 512, rmsDb = [], f0 = [];
+        for (var i = 0; i + N <= x.length; i += hop) {
+          var e = 0; for (var j = 0; j < N; j++) e += x[i + j] * x[i + j];
+          var rms = Math.sqrt(e / N); rmsDb.push(20 * Math.log10(rms + 1e-9));
+          if (rms > 0.02) { // voiced-ish frame: estimate pitch by autocorrelation in 250–800 Hz
+            var lo = Math.floor(sr / 800), hi = Math.floor(sr / 250), best = 0, bestLag = 0, r0 = 0;
+            for (j = 0; j < N; j++) r0 += x[i + j] * x[i + j];
+            for (var lag = lo; lag <= hi && lag < N; lag++) {
+              var c = 0; for (j = 0; j + lag < N; j++) c += x[i + j] * x[i + j + lag];
+              if (c > best) { best = c; bestLag = lag; }
+            }
+            if (r0 > 0 && best / r0 > 0.3 && bestLag > 0) f0.push(sr / bestLag);
+          }
+        }
+        ctx.close && ctx.close();
+        var loud = rmsDb.length ? Math.max.apply(null, rmsDb) : -90;
+        var active = rmsDb.filter(function (d) { return d > loud - 20; }).length / Math.max(1, rmsDb.length);
+        f0.sort(function (a, b) { return a - b; });
+        var pitch = f0.length ? Math.round(f0[Math.floor(f0.length / 2)]) : null;
+        return { durationS: Math.round(dur * 10) / 10, peakDb: Math.round(loud), activePct: Math.round(active * 100), pitchHz: pitch };
+      });
+    });
   }
-  function stopRecording() {
-    if (rec.mr && rec.mr.state !== "inactive") rec.mr.stop();
-    clearInterval(rec.timer);
+
+  function renderAnalysis() {
+    if (!analysis) { $("analysis").innerHTML = '<p class="muted">Analysing…</p>'; return; }
+    $("analysis").innerHTML =
+      '<div class="stat-row"><span>Length</span><span>' + analysis.durationS + " s</span></div>" +
+      '<div class="stat-row"><span>Peak loudness</span><span>' + analysis.peakDb + " dB</span></div>" +
+      '<div class="stat-row"><span>Time with crying sound</span><span>' + analysis.activePct + "%</span></div>" +
+      '<div class="stat-row"><span>Typical pitch</span><span>' + (analysis.pitchHz ? analysis.pitchHz + " Hz" : "not detected") + "</span></div>";
   }
-  $("recBtn").addEventListener("click", async function () {
-    if (rec.mr && rec.mr.state === "recording") { stopRecording(); return; }
-    if (!navigator.mediaDevices || !window.MediaRecorder) { $("recStatus").textContent = "This browser cannot record audio. Use a current Chrome, Edge, Firefox or Safari over HTTPS or localhost."; return; }
-    try {
-      rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (e) { $("recStatus").textContent = "Microphone permission was denied. Allow it in your browser settings and try again."; return; }
-    rec.mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
-    rec.chunks = [];
-    rec.mr = new MediaRecorder(rec.stream, rec.mime ? { mimeType: rec.mime } : undefined);
-    rec.mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
-    rec.mr.onstop = function () {
-      rec.stream.getTracks().forEach(function (t) { t.stop(); });
-      rec.blob = new Blob(rec.chunks, { type: rec.mr.mimeType || rec.mime || "audio/webm" });
-      $("player").src = URL.createObjectURL(rec.blob);
-      $("player").style.display = "block";
-      $("recStatus").textContent = "Recorded " + fmt(Math.round((Date.now() - rec.t0) / 1000)) + ". Listen back, or tap Next for context and suggestions.";
-      setRecording(false);
-      $("next").disabled = false;
+
+  // ---- Guidance from context (simple rules, not a model) ----
+  function gather() {
+    return {
+      savedAt: new Date().toISOString(), hasAudio: !!rec.blob,
+      lastFeed: $("lastFeed").value,
+      awakeMinutes: pick.awake ? Number(pick.awake) : null,
+      diaper: pick.diaper || null,
+      temperatureC: $("temp").value ? Number($("temp").value) : null,
+      calmedBy: pick.calm || null,
+      notes: $("notes").value.trim()
     };
-    rec.t0 = Date.now();
-    rec.mr.start();
-    setRecording(true);
-    $("recStatus").textContent = "Recording…";
-    $("next").disabled = true;
-    rec.timer = setInterval(function () {
-      var s = Math.round((Date.now() - rec.t0) / 1000);
-      $("timer").textContent = fmt(s);
-      if (s >= MAX_SEC) stopRecording();
-    }, 250);
-  });
+  }
+  function hoursSinceFeed(hhmm) {
+    if (!hhmm) return null;
+    var p = hhmm.split(":"), now = new Date(), t = new Date(now);
+    t.setHours(Number(p[0]), Number(p[1]), 0, 0);
+    if (t > now) t.setDate(t.getDate() - 1);
+    return (now - t) / 36e5;
+  }
+  function guidanceText(r) {
+    var lines = [];
+    var h = hoursSinceFeed(r.lastFeed);
+    if (h !== null && h >= 2) lines.push("Last feed was about " + h.toFixed(1) + " h ago, so hunger is possible.");
+    if (r.awakeMinutes !== null && r.awakeMinutes >= 90) lines.push("Awake for about " + r.awakeMinutes + " min, so tiredness is possible.");
+    if (r.diaper === "wet") lines.push("Diaper is wet or soiled, which may be bothering the baby.");
+    if (r.temperatureC !== null && r.temperatureC >= 38) lines.push("Temperature is 38 °C or higher: contact your pediatrician.");
+    return lines;
+  }
+  function flags(r) {
+    var f = [];
+    if (r.temperatureC !== null && r.temperatureC >= 38) f.push("Temperature of 38 °C or higher: contact your pediatrician.");
+    if (r.calmedBy === "none") f.push("Not calmed yet: if it continues, contact your pediatrician.");
+    return f;
+  }
 
   // ---- Learning: Beta-Bernoulli per suggestion + Thompson sampling ----
   function randn() { var u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
@@ -307,8 +354,7 @@
     if (k < 1) return gammaSample(k + 1) * Math.pow(Math.random(), 1 / k);
     var d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
     while (true) {
-      var x, v;
-      do { x = randn(); v = 1 + c * x; } while (v <= 0);
+      var x, v; do { x = randn(); v = 1 + c * x; } while (v <= 0);
       v = v * v * v; var u = Math.random();
       if (u < 1 - 0.0331 * x * x * x * x) return d * v;
       if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
@@ -333,7 +379,116 @@
     var pool = ["feed", "soothe"]; if (r.awakeMinutes !== null) pool.push("awake");
     var scored = pool.map(function (id) { var a = agg[id] || { up: 0, n: 0 }; return { id: id, score: sampleBeta(a.up + 1, a.n - a.up + 1) }; });
     scored.sort(function (x, y) { return y.score - x.score; });
-    return pinned.concat(scored.slice(0, 2).map(function (s) { return s.id; })).map(function (id) { return { id: id, text: suggestionText(id, r) }; });
+    return pinned.concat(scored.slice(0, SHOW_OPTIONAL).map(function (s) { return s.id; })).map(function (id) { return { id: id, text: suggestionText(id, r) }; });
+  }
+
+  // ---- Results rendering ----
+  function renderResults() {
+    var r = gather();
+    renderAnalysis();
+    var g = guidanceText(r);
+    $("ctxNote").textContent = (r.lastFeed || r.awakeMinutes !== null || r.diaper || r.temperatureC !== null || r.calmedBy)
+      ? "Based on the context you entered:" : "Add context to get specific guidance. Without it, these are general checks.";
+    $("guidance").innerHTML = g.length ? g.map(function (t) { return '<div class="note">' + t + "</div>"; }).join("") : "";
+    $("flags").innerHTML = flags(r).map(function (t) { return '<div class="warn">' + t + "</div>"; }).join("");
+    $("checklist").innerHTML = current.map(function (s) {
+      return '<div class="sugg"><span class="txt">' + s.text + '</span><div class="rate">' +
+        '<button class="up" aria-pressed="false" data-live="1" data-id="' + s.id + '" data-val="1">👍</button>' +
+        '<button class="down" aria-pressed="false" data-live="1" data-id="' + s.id + '" data-val="0">👎</button></div></div>';
+    }).join("");
+  }
+  function refreshSuggestions() {
+    current = chooseSuggestions(gather(), readLog());
+    liveRatings = {};
+    renderResults();
+  }
+
+  // ---- Recording ----
+  function setRecording(on) { var b = $("recBtn"); b.textContent = on ? "Stop" : (rec.blob ? "Re-record" : "Record"); b.classList.toggle("recording", on); }
+  function stopRecording() { if (rec.mr && rec.mr.state !== "inactive") rec.mr.stop(); clearInterval(rec.timer); }
+  $("recBtn").addEventListener("click", async function () {
+    if (rec.mr && rec.mr.state === "recording") { stopRecording(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { $("recStatus").textContent = "This browser cannot record audio. Use a current Chrome, Edge, Firefox or Safari over HTTPS or localhost."; return; }
+    try { rec.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { $("recStatus").textContent = "Microphone permission was denied. Allow it in your browser settings and try again."; return; }
+    rec.mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+    rec.chunks = [];
+    rec.mr = new MediaRecorder(rec.stream, rec.mime ? { mimeType: rec.mime } : undefined);
+    rec.mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) rec.chunks.push(ev.data); };
+    rec.mr.onstop = function () {
+      rec.stream.getTracks().forEach(function (t) { t.stop(); });
+      rec.blob = new Blob(rec.chunks, { type: rec.mr.mimeType || rec.mime || "audio/webm" });
+      $("player").src = URL.createObjectURL(rec.blob);
+      $("player").style.display = "block";
+      $("recStatus").textContent = "Recorded " + fmt(Math.round((Date.now() - rec.t0) / 1000)) + ". Listen back, then submit.";
+      setRecording(false);
+      $("submit").disabled = false;
+    };
+    rec.t0 = Date.now(); rec.mr.start(); setRecording(true);
+    $("recStatus").textContent = "Recording…"; $("submit").disabled = true;
+    rec.timer = setInterval(function () {
+      var s = Math.round((Date.now() - rec.t0) / 1000); $("timer").textContent = fmt(s);
+      if (s >= MAX_SEC) stopRecording();
+    }, 250);
+  });
+
+  $("submit").addEventListener("click", function () {
+    analysis = null;
+    show("s-results");
+    refreshSuggestions();
+    measure(rec.blob).then(function (m) { analysis = m; renderAnalysis(); })
+      .catch(function () { analysis = null; $("analysis").innerHTML = '<p class="muted">The recording could not be measured in this browser.</p>'; });
+  });
+  $("backRec").addEventListener("click", function () { resetRecording(); show("s-record"); });
+  $("editCtx").addEventListener("click", function () { show("s-context"); });
+  $("ctxBack").addEventListener("click", function () { show("s-results"); });
+  $("ctxDone").addEventListener("click", function () { refreshSuggestions(); show("s-results"); });
+
+  function bindChips(id, key) {
+    document.querySelectorAll("#" + id + " .chip").forEach(function (c) {
+      c.addEventListener("click", function () {
+        var was = c.classList.contains("on");
+        document.querySelectorAll("#" + id + " .chip").forEach(function (x) { x.classList.remove("on"); });
+        if (!was) { c.classList.add("on"); pick[key] = c.dataset.v; } else { pick[key] = ""; }
+      });
+    });
+  }
+  bindChips("awakeChips", "awake"); bindChips("diaperChips", "diaper"); bindChips("calmChips", "calm");
+
+  $("checklist").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-live]"); if (!b) return;
+    var id = b.dataset.id, val = b.dataset.val === "1";
+    if (liveRatings[id] === val) delete liveRatings[id]; else liveRatings[id] = val;
+    b.parentNode.querySelectorAll("button").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(Object.prototype.hasOwnProperty.call(liveRatings, id) && (x.dataset.val === "1") === liveRatings[id]));
+    });
+  });
+
+  $("save").addEventListener("click", async function () {
+    var r = gather();
+    if (!rec.blob && !r.lastFeed && r.awakeMinutes === null && !r.diaper && r.temperatureC === null && !r.calmedBy && !r.notes) {
+      toast("Record or add at least one detail first"); return;
+    }
+    r.id = "e" + Date.now();
+    r.shown = current.map(function (s) { return s.id; });
+    r.ratings = Object.assign({}, liveRatings);
+    r.ratedAt = {}; Object.keys(r.ratings).forEach(function (id) { r.ratedAt[id] = r.savedAt; });
+    r.measured = analysis;
+    if (rec.blob) await saveAudio(r.id, rec.blob);
+    var list = readLog(); list.push(r);
+    toast(writeLog(list) ? "Entry saved" : "This browser can't save data. Export it from Performance.");
+    resetRecording(); resetContext(); show("s-record");
+  });
+
+  function resetRecording() {
+    rec.blob = null; rec.chunks = []; analysis = null; liveRatings = {};
+    $("player").style.display = "none"; $("player").removeAttribute("src");
+    $("timer").textContent = "0:00"; $("recStatus").textContent = ""; $("submit").disabled = true; setRecording(false);
+  }
+  function resetContext() {
+    ["lastFeed", "temp", "notes"].forEach(function (id) { $(id).value = ""; });
+    pick = { awake: "", diaper: "", calm: "" };
+    document.querySelectorAll(".chip.on").forEach(function (c) { c.classList.remove("on"); });
   }
 
   // ---- Performance ----
@@ -370,110 +525,6 @@
     $("chartNote").textContent = sall.n === 0 ? "No ratings yet. Rate a few suggestions to start the trend."
       : (sall.n < 20 ? "Few ratings so far (" + sall.n + "). The trend is early and noisy; it becomes meaningful after roughly 20 ratings per week." : "Each bar is the share of suggestions marked useful that week. n = ratings that week.");
   }
-
-  // ---- UI ----
-  document.querySelectorAll("nav button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll("nav button").forEach(function (x) { x.classList.remove("on"); });
-      document.querySelectorAll(".screen").forEach(function (x) { x.classList.remove("on"); });
-      b.classList.add("on"); $(b.dataset.tab).classList.add("on");
-      $("title").textContent = TITLES[b.dataset.tab][0]; $("subtitle").textContent = TITLES[b.dataset.tab][1];
-      if (b.dataset.tab === "s-hist") renderHist();
-    });
-  });
-  function bindChips(id, key) {
-    document.querySelectorAll("#" + id + " .chip").forEach(function (c) {
-      c.addEventListener("click", function () {
-        var was = c.classList.contains("on");
-        document.querySelectorAll("#" + id + " .chip").forEach(function (x) { x.classList.remove("on"); });
-        if (!was) { c.classList.add("on"); pick[key] = c.dataset.v; } else { pick[key] = ""; }
-      });
-    });
-  }
-  bindChips("awakeChips", "awake"); bindChips("diaperChips", "diaper"); bindChips("calmChips", "calm");
-
-  function gather() {
-    return {
-      savedAt: new Date().toISOString(), hasAudio: !!rec.blob,
-      lastFeed: $("lastFeed").value,
-      awakeMinutes: pick.awake ? Number(pick.awake) : null,
-      diaper: pick.diaper || null,
-      temperatureC: $("temp").value ? Number($("temp").value) : null,
-      calmedBy: pick.calm || null,
-      notes: $("notes").value.trim()
-    };
-  }
-  function flags(r) {
-    var f = [];
-    if (r.temperatureC !== null && r.temperatureC >= 38) f.push("Temperature of 38 °C or higher: contact your pediatrician.");
-    if (r.calmedBy === "none") f.push("Not calmed yet: if it continues, contact your pediatrician.");
-    return f;
-  }
-  function rateRow(entryIdx, sug, ratings) {
-    var v = ratings && Object.prototype.hasOwnProperty.call(ratings, sug.id) ? ratings[sug.id] : null;
-    return '<div class="sugg"><span class="txt">' + sug.text + '</span><div class="rate">' +
-      '<button class="up" aria-label="Useful" aria-pressed="' + (v === true) + '" data-entry="' + entryIdx + '" data-id="' + sug.id + '" data-val="1">👍</button>' +
-      '<button class="down" aria-label="Not useful" aria-pressed="' + (v === false) + '" data-entry="' + entryIdx + '" data-id="' + sug.id + '" data-val="0">👎</button></div></div>';
-  }
-  function renderSummary() {
-    var r = gather();
-    $("flags").innerHTML = flags(r).map(function (t) { return '<div class="warn">' + t + "</div>"; }).join("");
-    $("checklist").innerHTML = current.map(function (s) {
-      return '<div class="sugg"><span class="txt">' + s.text + '</span><div class="rate">' +
-        '<button class="up" aria-pressed="false" data-live="1" data-id="' + s.id + '" data-val="1">👍</button>' +
-        '<button class="down" aria-pressed="false" data-live="1" data-id="' + s.id + '" data-val="0">👎</button></div></div>';
-    }).join("");
-  }
-  $("checklist").addEventListener("click", function (ev) {
-    var b = ev.target.closest("button[data-live]"); if (!b) return;
-    var id = b.dataset.id, val = b.dataset.val === "1";
-    if (liveRatings[id] === val) delete liveRatings[id]; else liveRatings[id] = val;
-    b.parentNode.querySelectorAll("button").forEach(function (x) {
-      x.setAttribute("aria-pressed", String(Object.prototype.hasOwnProperty.call(liveRatings, id) && (x.dataset.val === "1") === liveRatings[id]));
-    });
-  });
-
-  function goStep(n) {
-    step = n;
-    $("step1").style.display = n === 1 ? "block" : "none";
-    $("step2").style.display = n === 2 ? "block" : "none";
-    $("step3").style.display = n === 3 ? "block" : "none";
-    ["p1", "p2", "p3"].forEach(function (id, i) { $(id).classList.toggle("on", i < n); });
-    $("stepLabel").textContent = "Step " + n + " of 3 · " + ["Record", "Context", "Suggestions"][n - 1];
-    $("back").style.display = n > 1 ? "block" : "none";
-    $("next").textContent = n === 3 ? "Save entry" : (n === 1 ? "Next: context" : "Get suggestions");
-    $("next").disabled = (n === 1 && !rec.blob);
-    if (n === 3) { liveRatings = {}; current = chooseSuggestions(gather(), readLog()); renderSummary(); }
-    window.scrollTo(0, 0);
-  }
-
-  $("next").addEventListener("click", async function () {
-    if (step < 3) { goStep(step + 1); return; }
-    var r = gather();
-    if (!rec.blob && !r.lastFeed && r.awakeMinutes === null && !r.diaper && r.temperatureC === null && !r.calmedBy && !r.notes) {
-      toast("Record or add at least one detail first"); return;
-    }
-    r.id = "e" + Date.now();
-    r.shown = current.map(function (s) { return s.id; });
-    r.ratings = Object.assign({}, liveRatings);
-    r.ratedAt = {}; Object.keys(r.ratings).forEach(function (id) { r.ratedAt[id] = r.savedAt; });
-    if (rec.blob) await saveAudio(r.id, rec.blob);
-    var list = readLog(); list.push(r);
-    toast(writeLog(list) ? "Entry saved" : "This browser can't save data. Export it from History.");
-    resetForm(); goStep(1);
-  });
-  $("back").addEventListener("click", function () { if (step > 1) goStep(step - 1); });
-
-  function resetForm() {
-    ["lastFeed", "temp", "notes"].forEach(function (id) { $(id).value = ""; });
-    pick = { awake: "", diaper: "", calm: "" };
-    document.querySelectorAll(".chip.on").forEach(function (c) { c.classList.remove("on"); });
-    rec.blob = null; rec.chunks = [];
-    $("player").style.display = "none"; $("player").removeAttribute("src");
-    $("timer").textContent = "0:00"; $("recStatus").textContent = ""; setRecording(false);
-    liveRatings = {};
-  }
-
   function renderStats(list) {
     var agg = learnedCounts(list);
     $("stats").innerHTML = Object.keys(LABELS).map(function (id) {
@@ -489,9 +540,16 @@
     $("histList").innerHTML = rows.map(function (row) {
       var e = row.e, i = row.i, when = (e.savedAt || "").replace("T", " ").slice(0, 16);
       var meta = [e.calmedBy ? "Calmed by: " + e.calmedBy : null, e.diaper ? "Diaper: " + e.diaper : null,
-        e.temperatureC !== null ? e.temperatureC + " °C" : null, e.hasAudio ? "Recording saved" : null].filter(Boolean).join(" · ") || "No details";
+        e.temperatureC !== null ? e.temperatureC + " °C" : null,
+        e.measured ? "Length " + e.measured.durationS + " s · peak " + e.measured.peakDb + " dB" : null,
+        e.hasAudio ? "Recording saved" : null].filter(Boolean).join(" · ") || "No details";
       var play = e.id ? '<button class="chip" data-play="' + i + '" style="margin-top:8px">▶ Play recording</button><audio id="a' + i + '" controls style="display:none;width:100%;margin-top:6px"></audio>' : "";
-      var sugHtml = (e.shown || []).map(function (id) { return rateRow(i, { id: id, text: LABELS[id] || id }, e.ratings); }).join("");
+      var sugHtml = (e.shown || []).map(function (id) {
+        var v = e.ratings && Object.prototype.hasOwnProperty.call(e.ratings, id) ? e.ratings[id] : null;
+        return '<div class="sugg"><span class="txt">' + (LABELS[id] || id) + '</span><div class="rate">' +
+          '<button class="up" aria-pressed="' + (v === true) + '" data-entry="' + i + '" data-id="' + id + '" data-val="1">👍</button>' +
+          '<button class="down" aria-pressed="' + (v === false) + '" data-entry="' + i + '" data-id="' + id + '" data-val="0">👎</button></div></div>';
+      }).join("");
       return '<div class="hist"><div class="when">' + when + '</div><div class="meta">' + meta + "</div>" + play + sugHtml + "</div>";
     }).join("");
   }
@@ -521,7 +579,14 @@
     toast("JSON ready to copy");
   });
 
-  goStep(1);
+  document.querySelectorAll("nav button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      show(b.dataset.tab);
+      if (b.dataset.tab === "s-hist") renderHist();
+    });
+  });
+
+  show("s-record");
 })();
 </script>
 </body>

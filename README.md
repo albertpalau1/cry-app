@@ -56,4 +56,8 @@ The raw audio (`data/cleaned/`, 457 WAV files) is not stored in this repository.
 
 ## App
 
-Open `app/index.html` through a local server (`python3 -m http.server 8000`, then `http://localhost:8000`) so the browser allows microphone access.
+Open `docs/index.html` (served by GitHub Pages) through a local server (`python3 -m http.server 8000`, then `http://localhost:8000`) so the browser allows microphone access.
+
+## Public version (GitHub Pages)
+
+The app is published at `https://albertpalau1.github.io/cry-app/` once GitHub Pages is enabled with source `main` / `/docs`. Entries and recordings stay in each visitor's browser; nothing is uploaded.

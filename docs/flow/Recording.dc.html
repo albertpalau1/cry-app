@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2 Recording</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#fbf6ef;color:#3b2f2a;font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:22px 16px;display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;align-items:center;gap:12px;padding:6px 6px 0">
+    <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" style="flex:none"><circle cx="32" cy="32" r="30" fill="#f4e9dc"/><circle cx="32" cy="33" r="17" fill="#f2c9a8"/><path d="M25 35q3 3 6 0M33 35q3 3 6 0" stroke="#7a5a48" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="24" cy="41" r="3" fill="#e8a58a" opacity=".6"/><circle cx="40" cy="41" r="3" fill="#e8a58a" opacity=".6"/><path d="M28 42q4 3 8 0" stroke="#7a5a48" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M26 19q6-5 12 0" stroke="#c9a27a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <div>
+      <div style="font-family:Georgia,serif;font-size:23px;font-weight:600">New cry</div>
+      <div style="font-size:13px;color:#8a7a70">Recording…</div>
+    </div>
+  </div>
+  <div style="background:#fffdf9;border-radius:22px;padding:18px;box-shadow:0 8px 24px rgba(120,80,50,.08)">
+    <div style="font-family:Georgia,serif;font-size:17px;font-weight:600">Record the cry</div>
+    <div style="display:flex;flex-direction:column;align-items:center;padding:20px 0 8px;gap:12px">
+      <div style="width:140px;height:140px;border-radius:50%;background:#c9785a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;box-shadow:0 0 0 12px rgba(201,120,90,.18)">Stop</div>
+      <div style="font-family:Georgia,serif;font-size:27px">0:23</div>
+      <div style="font-size:13px;color:#8a7a70">Recording stops by itself after 60 seconds.</div>
+    </div>
+  </div>
+  <div style="background:#e8c2b4;color:#fff;border-radius:16px;padding:15px;text-align:center;font-weight:600;opacity:.45">Submit and see results</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
